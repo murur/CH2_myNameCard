@@ -7,15 +7,16 @@
 //   { 과목: "DB", 점수: 96 },
 // ]);
 
-// var age = 30; // 현재 사용하지 않는 문
+// var age = 30; // 현재는 사용하지 않는 문법
 const name = "김칸트"; // 상수
 let score = 80; // 변수
 score = score + 15;
 
-console.log(score);
+//console.log(score);
 
 // 자료형
 let age = 30;
+
 console.log(typeof 20);
 console.log(typeof "hello");
 console.log(typeof true);
@@ -41,6 +42,7 @@ console.log(
 
 console.log("3" + 4);
 console.log(Number("3") * 4); // NaN (Not a Number)
+console.clear();
 
 // 연산자
 console.log(1 == "1"); // "1" 숫자로 형을 변환한 후에 비교연산 : true
@@ -53,7 +55,7 @@ console.log(0 == false); // true
 console.log(10 % 3);
 
 // 거듭제곱
-console.log(2 ** 10); // 2^10 =1024
+console.log(2 ** 10); // 2^10 = 1024
 
 // zero div
 console.log(10 / 0);
@@ -65,7 +67,7 @@ const score2 = 87;
 
 let grade;
 
-if (score2 >= 0) {
+if (score2 >= 90) {
   grade = "A";
 } else if (score2 >= 80) {
   grade = "B";
@@ -76,7 +78,7 @@ console.log(`${score2}점은 ${grade}등급`); // ()점은 ()등급
 
 // switch
 console.clear();
-const day = "토";
+const day = "화";
 
 switch (day) {
   case "토":
@@ -101,14 +103,14 @@ const isMember = true,
 
 console.log(isMember && hasCoupon); // AND false
 console.log(isMember || hasCoupon); // OR true
-console.log(!isMember); //NOT false
+console.log(!isMember); // NOT false
 
 // 반복문
 /**
- for (초기시작값; 종료조건; 증감){
-    // 반복로직
+for (초기시작값; 종료조건; 증감){
+    // 반복 로직
 }
- */
+*/
 
 let a = 1;
 // a++; // a = a + 1;
@@ -118,11 +120,61 @@ console.log(a); // 2
 
 let b = 1;
 console.log(++b); // 2
-console.log(--b); // 2
+console.log(--b); // 1
 
 // a--; // a = a - 1;
 // --a; // a = a - 1;
 
 // i : 0, 1, 2, 3, 4
 // 5회 반복
-for (let i = 0; i < 5; i++) {}
+for (let i = 0; i < 5; i++) {
+  console.log(`${i + 1} 번째 반복`);
+}
+
+// while (조건)  <= 조건이 true 인 동안 계속 반복
+let amount = 1000;
+let months = 0;
+
+while (amount < 10000) {
+  amount = amount * 1.1;
+  //months++;
+
+  if (++months === 12) break;
+}
+
+console.log(`${months}개월 뒤에 ${Math.round(amount)}원이 됩니다.`);
+
+// 배열에서 값을 하나씩
+const fruits = ["사과", "바나나", "귤"];
+for (const fruit of fruits) {
+  console.log(fruit);
+}
+
+const score3 = [72, 95, 88, 64, 91];
+let sum = 0;
+let max = score3[0]; // 72
+
+for (const s of score3) {
+  sum += s; // sum = sum + s;
+  if (s > max) max = s;
+}
+console.log(`평균 ${sum / score3.length}, 최고 ${max}`);
+// 평균 (), 최고 ()
+
+console.clear();
+// break, continue
+for (let i = 0; i < 10; i++) {
+  if (i % 2 === 0) continue; // 짝수는 건너뛴다.
+  if (i > 7) break;
+
+  console.log(i);
+}
+
+// 구구단 for 2번 반복 1단 ~ 9단
+for (let dan = 1; dan < 10; dan++) {
+  let line = "";
+  for (let n = 1; n <= 9; n++) {
+    line += `${dan}x${n}=${dan * n}  `;
+  }
+  console.log(line);
+}

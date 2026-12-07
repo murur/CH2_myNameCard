@@ -1,15 +1,6 @@
-import { useState } from "react";
-import heroImg from "./assets/hero.png";
-import reactLogo from "./assets/react.svg";
-import viteLogo from "./assets/vite.svg";
-import "./App.css";
+import MenuCard from "./MenuCard";
 
 function App() {
-  const [count, setCount] = useState(0);
-
-  // 이름
-  // 취미
-  // 기술 스택
   return (
     <div className="min-h-screen bg-stone-100 text-stone-800">
       {/* 상단 헤더: 가게 이름과 페이지 제목 */}
@@ -29,19 +20,9 @@ function App() {
           {/* 메뉴 카드 목록: 작은 화면 1열, sm(640px~) 2열 */}
           <section className="grid gap-4 sm:grid-cols-2">
             {/* 메뉴 카드 1장 */}
-            <article className="rounded-2xl bg-white p-5 shadow-sm">
-              {/* 메뉴 그림 */}
-              <div className="mb-4 rounded-xl bg-amber-100 p-8 text-center text-4xl">
-                ☕
-              </div>
-              {/* 메뉴 이름과 가격 */}
-              <h2 className="text-xl font-bold">아메리카노</h2>
-              <p className="mt-2 text-stone-500">3,000원</p>
-              {/* 장바구니 담기 버튼 */}
-              <button className="mt-4 w-full rounded-xl bg-stone-900 p-3 font-semibold text-white hover:bg-stone-700">
-                담기
-              </button>
-            </article>
+            <MenuCard />
+            <MenuCard />
+            <MenuCard />
           </section>
         </div>
 

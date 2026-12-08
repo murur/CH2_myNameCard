@@ -1,3 +1,5 @@
+import { menus } from "./data";
+
 // 1. 변수 타입 표기
 const name: string = "아메리카노";
 const price: number = 3000;
@@ -36,3 +38,17 @@ const labels: string[] = drinks.map(
   (drink) => `${drink.name} ${drink.price}원`,
 );
 console.log(labels);
+
+// spread syntax
+// const item = {a:1, b:2};
+// {...item} // {a:1, b:2}
+// {...item, b:3}  // {a:1, b:2, b:3} -> {a:1, b:3}
+
+// {menu:아아, quantity:1}
+// {...item, quantity:2} // {menu:아아, quantity:1, quantiry:2} -> {menu:아아, quantiry:2}
+
+// reduce 문법
+
+const scores = [10, 20, 30];
+
+const scoreSum = scores.reduce((sum, score) => sum + score, 0);

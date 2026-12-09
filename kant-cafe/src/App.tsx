@@ -54,7 +54,7 @@
 import { menus } from "./data";
 // 메뉴 카드 컴포넌트
 import MenuCard from "./MenuCard";
-// type 가져오기
+// 타입 가져오기
 import type { CartItem, Menu } from "./types";
 // Hook 가져오기
 import { useState, useEffect } from "react";
@@ -151,20 +151,51 @@ function App() {
   // );
 
   // ========================================================================================
-
   // 합계 금액 계산 for
   let total: number = 0;
-
   for (let i: number = 0; i < cart.length; i++) {
     const item: CartItem = cart[i];
     total = total + item.menu.price * item.quantity;
   }
 
+  // =======================================
+  // 서버로 부터 메뉴 로딩
+  const [remoteMenus, setRemoteMenus] = useState<Menu[]>([]);
+  // 로딩 진행 상태
+  const [loading, setLoading] = useState(true);
+  // 오류 메시지 상태
+  const [error, setError] = useState("");
+
+  // 화면 처음 랜더링 될 때 실행
+  useEffect(() => {
+    // 메뉴를 불러오는 로직 : 비동기 함수 (async / await)
+    async function load() {
+      try {
+        // 파이썬 서버에 menus.json 요청
+        const res = await fetch("/api/menus.json", { cache: "no-store" });
+        // 응답 코드 코드 200이 아닌지 확인
+        if (!res.ok) throw new Error(`메뉴 요청 실패 (${res.status})`);
+        // 응답 JSON 객체 배열로 변환
+        const data: Menu[] = await res.json();
+        setRemoteMenus(data);
+      } catch (e) {
+        // 오류 메시지 출력
+        setError(e instanceof Error ? e.message : "알 수 없는 오류");
+      } finally {
+        setLoading(false);
+      }
+    }
+    // 함수 실행
+    load();
+  }, []);
+
   // ========================================================================================
   // 검색어 상태 정의
   const [query, setQuery] = useState("");
   // 검색어가 포함된 메뉴만 필터링 처리
-  const filtered = menus.filter((menu) => menu.name.includes(query.trim()));
+  const filtered = remoteMenus.filter((menu) =>
+    menu.name.includes(query.trim()),
+  );
 
   // ========================================================================================
   // 주문 기능
@@ -208,11 +239,15 @@ function App() {
         <div className="lg:col-span-2">
           {/* 검색창 : 입력값을 query 상태에 연결 */}
           <input
-            className="mb-4 border rounded-xl border-stone-300 p-1 w-full"
+            className="mb-4 border rounded border-stone-300 p-1 w-full"
             placeholder="메뉴검색"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
+
+          {/* 데이터 로딩 여부 표시 */}
+          {loading && <p>불러오는중...</p>}
+          {error && <p>{error}</p>}
 
           {/* 메뉴 카드 목록: 작은 화면 1열, sm(640px~) 2열 */}
           <section className="grid gap-4 sm:grid-cols-2">

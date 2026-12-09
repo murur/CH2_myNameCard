@@ -103,6 +103,25 @@ function App() {
       return next;
     });
   }
+
+  // MenuCard의 onAdd 함수(이벤트) 호출되면 자동으로 호출할 함수
+  // 메뉴 담기 : 이전에 담기 메뉴가 있으면 수량 +1, 없으면 새로 추가
+  // function addMenu(menu: Menu) {
+  //   setCart((prev) => {
+  //     // 이전에 담긴 메뉴가 있는지 확인
+  //     const exists = prev.some((item) => item.menu.id === menu.id);
+  //     if (exists) {
+  //       return prev.map((item) =>
+  //         item.menu.id === menu.id
+  //           ? { ...item, quantity: item.quantity + 1 }
+  //           : item,
+  //       );
+  //     }
+  //     // 처음 담은 메뉴
+  //     return [...prev, { menu, quantity: 1 }];
+  //   });
+  // }
+
   // // 합계 금액 계산 reduce
   // const total = cart.reduce(
   //   (sum, item) => sum + item.menu.price * item.quantity,
@@ -114,6 +133,10 @@ function App() {
   for (const item of cart) {
     total = total + item.menu.price * item.quantity;
   }
+  // 검색어 상태 정의
+  const [query, setQuery] = useState("");
+  // 검색어가 포함된 메뉴만 필터링 처리
+  const filtered = menus.filter((menu) => menu.name.includes(query.trim()));
 
   return (
     <div className="min-h-screen bg-stone-100 text-stone-800">
@@ -131,10 +154,18 @@ function App() {
       <main className="mx-auto grid max-w-5xl gap-6 p-6 lg:grid-cols-3">
         {/* 왼쪽 2칸: 메뉴 영역 (검색창·로딩 문구는 나중에 section 위에 들어옵니다) */}
         <div className="lg:col-span-2">
+          {/* 검색창 : 입력값을 query 상태에 연결 */}
+          <input
+            className="mb-4 border rounded-xl border-stone-300 p-1 w-full"
+            placeholder="메뉴검색"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+
           {/* 메뉴 카드 목록: 작은 화면 1열, sm(640px~) 2열 */}
           <section className="grid gap-4 sm:grid-cols-2">
             {/* 메뉴 카드 1장 */}
-            {menus.map((menu) => (
+            {filtered.map((menu) => (
               <MenuCard key={menu.id} menu={menu} onAdd={addMenu} />
             ))}
             {/*

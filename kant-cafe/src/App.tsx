@@ -57,13 +57,35 @@ import MenuCard from "./MenuCard";
 // type 가져오기
 import type { CartItem, Menu } from "./types";
 // Hook 가져오기
-import { useState } from "react";
+import { useState, useEffect } from "react";
+// 폼 제출(Form Submit)용 이벤트 타입
+import type { SubmitEvent } from "react";
+
+const KANT_CART = "kant-cart";
 
 function App() {
   // 장바구니 상태 (처음에 빈 배열)
   // const [T_변수, setMethod] useState<T> (초기값);
+  const [cart, setCart] = useState<CartItem[]>(() => {
+    // 로컬 스토리지에서 데이터 로딩
+    const savedCart = localStorage.getItem(KANT_CART);
+    return savedCart ? JSON.parse(savedCart) : [];
+  });
 
-  const [cart, setCart] = useState<CartItem[]>([]);
+  // 카트의 내용이 변경될 때 마다 특정 작업을 호출
+  // useEffect(함수, 배열)
+  useEffect(() => {
+    try {
+      // 배열 -> JSON 문자열로 변경 후 저장
+      localStorage.setItem(KANT_CART, JSON.stringify(cart));
+    } catch (error) {
+      // 오류 발생 여부 확인
+      console.warn("저장 실패", error);
+    } finally {
+      // 반드시 정리하고 나가야 하는 로직
+      // 로직2
+    }
+  }, [cart]);
 
   //MenuCard의 onAdd함수(이벤트) 호출되면, 자동으로 호출할 함수
   // 메뉴 담기 : 이전에 담긴 메뉴가 있으면, 수량 +1, 없으면 새로 장바구니 추가
@@ -128,15 +150,45 @@ function App() {
   //   0,
   // );
 
+  // ========================================================================================
+
   // 합계 금액 계산 for
   let total: number = 0;
-  for (const item of cart) {
+
+  for (let i: number = 0; i < cart.length; i++) {
+    const item: CartItem = cart[i];
     total = total + item.menu.price * item.quantity;
   }
+
+  // ========================================================================================
   // 검색어 상태 정의
   const [query, setQuery] = useState("");
   // 검색어가 포함된 메뉴만 필터링 처리
   const filtered = menus.filter((menu) => menu.name.includes(query.trim()));
+
+  // ========================================================================================
+  // 주문 기능
+  // 주문자 이름 상태 정의
+  const [customer, setCustomer] = useState("");
+
+  // 주문 폼 제출 처리
+  function submitOrder(e: SubmitEvent<HTMLFormElement>) {
+    // 화면 갱신 동작 금지
+    e.preventDefault();
+    // 이름이 입력하지 않았거나, 장바구니(cart)가 비어있는 경우
+    // if (!customer.trim() || cart.length === 0) return;
+    if (cart.length === 0) {
+      alert("장바구니가 비었습니다.");
+      return;
+    }
+
+    // 장바구니 비우기
+    setCart([]);
+
+    // TODO: 앤드 서버에 데이터 전송
+    // 확인 메세지 출력
+    alert(`${customer}님 주문이 완료되었습니다`);
+  }
 
   return (
     <div className="min-h-screen bg-stone-100 text-stone-800">
@@ -192,6 +244,22 @@ function App() {
           <p className="mt-2 font-bold pt-4 border-t">
             합계: {total.toLocaleString()}원
           </p>
+
+          <form onSubmit={submitOrder}>
+            <input
+              className="border rounded border-stone-500 p-2 flex-1 min-w-0"
+              placeholder="이름"
+              required
+              value={customer}
+              onChange={(e) => setCustomer(e.target.value)}
+            />
+            <button
+              disabled={cart.length === 0}
+              className="rounded-lg bg-blue-400 px-3 py-2 m-1 disabled:opacity-60"
+            >
+              주문 확인
+            </button>
+          </form>
         </aside>
       </main>
     </div>

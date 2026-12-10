@@ -1,162 +1,15 @@
-// // 컴퍼넌트 : 반복되는 로직, 재사용 가능한 용도 (대문자로 시작))
-// function Menu() {
-//   return (
-//     <div>
-//       <h2>아메리카노</h2>
-//       <p>3,000원</p>
-//     </div>
-//   );
-// }
-
-// // App 컴포넌트
-// export default function App() {
-//   return (
-//     <div>
-//       <Menu />
-//       <Menu />
-//       <Menu />
-//     </div>
-//   );
-// }
-
-// useState: 값이 변경되면 화면을 갱신하는 "상태" 변수를 만드는 함수
-// Hook: React 프로세스 중간 가로채하는 기능 use____
-// import { useState } from "react";
-// import type { Menu } from "./types";
-
-// export default function App() {
-//   // useState 문법
-//   // const [변수, 변수를 변경하는 함수명] = useState(초기값);
-//   const [count, setCount] = useState(0); // 선언 또는 정의
-
-//   return (
-//     <div>
-//       {/* 현재 count 값 표시 */}
-//       <h1>카운트 : {count}</h1>
-//       {/* 버튼 클릭하면 setCount함수로 count 변수를 +1 => hook => 화면은 부분 갱신 */}
-//       <button
-//         className="rounded border px-3 py-1 hover:bg-blue-500"
-//         onClick={() => setCount(count + 1)}
-//       >
-//         +1 증가
-//       </button>
-//       <button
-//         className="rounded border px-3 py-1 hover:bg-red-500"
-//         onClick={() => setCount(count - 1)}
-//       >
-//         -1 감소
-//       </button>
-//     </div>
-//   );
-// }
-
-// 메뉴 데이터 가져오기
-import { menus } from "./data";
-// 메뉴 카드 컴포넌트
-import MenuCard from "./MenuCard";
-// 타입 가져오기
-import type { CartItem, Menu } from "./types";
-// Hook 가져오기
 import { useState, useEffect } from "react";
 // 폼 제출(Form Submit)용 이벤트 타입
 import type { SubmitEvent } from "react";
-
-const KANT_CART = "kant-cart";
+// 메뉴 카드 컴포넌트
+import MenuCard from "./components/MenuCard";
+// 타입 가져오기
+import type { Menu } from "./lib/cafeType";
+// 커스텀 Hook
+import { useCart } from "./hooks/useCart";
 
 function App() {
-  // 장바구니 상태 (처음에 빈 배열)
-  // const [T_변수, setMethod] useState<T> (초기값);
-  const [cart, setCart] = useState<CartItem[]>(() => {
-    // 로컬 스토리지에서 데이터 로딩
-    const savedCart = localStorage.getItem(KANT_CART);
-    return savedCart ? JSON.parse(savedCart) : [];
-  });
-
-  // 카트의 내용이 변경될 때 마다 특정 작업을 호출
-  // useEffect(함수, 배열)
-  useEffect(() => {
-    try {
-      // 배열 -> JSON 문자열로 변경 후 저장
-      localStorage.setItem(KANT_CART, JSON.stringify(cart));
-    } catch (error) {
-      // 오류 발생 여부 확인
-      console.warn("저장 실패", error);
-    } finally {
-      // 반드시 정리하고 나가야 하는 로직
-      // 로직2
-    }
-  }, [cart]);
-
-  //MenuCard의 onAdd함수(이벤트) 호출되면, 자동으로 호출할 함수
-  // 메뉴 담기 : 이전에 담긴 메뉴가 있으면, 수량 +1, 없으면 새로 장바구니 추가
-
-  //💬 2) 다른 버전 addMenu
-  function addMenu(menu: Menu) {
-    setCart((prev) => {
-      // 결과값을 저자할 별도의 배열 선언 (prev는 건드리지 않는다.)
-      const next: CartItem[] = [];
-      // 이미 담긴 메뉴인지 여부
-      let found = false; //💬 불린 빼도 인식 가능?
-      // 🦄 → 가능. 값(false)을 줬으니 TS가 boolean으로 추론함
-
-      //기존 장바구니에서 하나씩 꺼내어 새 배열에 옮김
-      for (const item of prev) {
-        if (item.menu.id === menu.id) {
-          //같은 메뉴인 경우 quauntity +1
-          next.push({ menu: item.menu, quantity: item.quantity + 1 }); //💬 안에 중괄호로 넣음?why?)
-          // 🦄 → { } = 새 CartItem 객체 1개를 만드는 것. push는 칸 하나를 넣으니까 칸 모양으로 만들어서 넣음
-          // 💬 맞는경우는 증가
-          found = true;
-        } else {
-          // 💬 아닌 경우는 원래 그대로 -> 새 배열에 옮겨야 되니까 꺼내서
-          // 🦄 다른 메뉴 칸은 그대로 옮김 (없으면 다른 메뉴가 사라짐)
-          next.push(item);
-        }
-      }
-
-      // for 끝까지 순회 한 후 검색값이 없으면 found === false
-      if (!found) {
-        //💬 else 대신 if !found로 처리
-        // 🦄 → else(for 안)는 다른 메뉴 옮기기, !found(for 밖)는 처음 담는 메뉴 추가. 둘 다 필요
-        next.push({ menu: menu, quantity: 1 });
-      }
-
-      // 🦄 새 배열을 돌려줘야 cart가 이걸로 바뀜 (없으면 cart = undefined → 화면 오류)
-      return next;
-    });
-  }
-
-  // MenuCard의 onAdd 함수(이벤트) 호출되면 자동으로 호출할 함수
-  // 메뉴 담기 : 이전에 담기 메뉴가 있으면 수량 +1, 없으면 새로 추가
-  // function addMenu(menu: Menu) {
-  //   setCart((prev) => {
-  //     // 이전에 담긴 메뉴가 있는지 확인
-  //     const exists = prev.some((item) => item.menu.id === menu.id);
-  //     if (exists) {
-  //       return prev.map((item) =>
-  //         item.menu.id === menu.id
-  //           ? { ...item, quantity: item.quantity + 1 }
-  //           : item,
-  //       );
-  //     }
-  //     // 처음 담은 메뉴
-  //     return [...prev, { menu, quantity: 1 }];
-  //   });
-  // }
-
-  // // 합계 금액 계산 reduce
-  // const total = cart.reduce(
-  //   (sum, item) => sum + item.menu.price * item.quantity,
-  //   0,
-  // );
-
-  // ========================================================================================
-  // 합계 금액 계산 for
-  let total: number = 0;
-  for (let i: number = 0; i < cart.length; i++) {
-    const item: CartItem = cart[i];
-    total = total + item.menu.price * item.quantity;
-  }
+  const { cart, addMenu, total, clearCart } = useCart();
 
   // =======================================
   // 서버로 부터 메뉴 로딩
@@ -185,11 +38,12 @@ function App() {
         setLoading(false);
       }
     }
+
     // 함수 실행
     load();
   }, []);
 
-  // ========================================================================================
+  // ===========================================
   // 검색어 상태 정의
   const [query, setQuery] = useState("");
   // 검색어가 포함된 메뉴만 필터링 처리
@@ -197,7 +51,7 @@ function App() {
     menu.name.includes(query.trim()),
   );
 
-  // ========================================================================================
+  // ===========================================
   // 주문 기능
   // 주문자 이름 상태 정의
   const [customer, setCustomer] = useState("");
@@ -214,11 +68,11 @@ function App() {
     }
 
     // 장바구니 비우기
-    setCart([]);
+    clearCart;
 
-    // TODO: 앤드 서버에 데이터 전송
-    // 확인 메세지 출력
-    alert(`${customer}님 주문이 완료되었습니다`);
+    // TODO: 백앤드 서버에 데이터 전송
+    // 확인 메시지 출력
+    alert(`${customer}님, 주문이 완료되었습니다.`);
   }
 
   return (
@@ -237,29 +91,24 @@ function App() {
       <main className="mx-auto grid max-w-5xl gap-6 p-6 lg:grid-cols-3">
         {/* 왼쪽 2칸: 메뉴 영역 (검색창·로딩 문구는 나중에 section 위에 들어옵니다) */}
         <div className="lg:col-span-2">
-          {/* 검색창 : 입력값을 query 상태에 연결 */}
+          {/* 검색창: 입력값을 query 상태에 연결 */}
           <input
             className="mb-4 border rounded border-stone-300 p-1 w-full"
-            placeholder="메뉴검색"
+            placeholder="메뉴 검색"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
 
           {/* 데이터 로딩 여부 표시 */}
-          {loading && <p>불러오는중...</p>}
+          {loading && <p>불러오는 중 ...</p>}
           {error && <p>{error}</p>}
 
           {/* 메뉴 카드 목록: 작은 화면 1열, sm(640px~) 2열 */}
           <section className="grid gap-4 sm:grid-cols-2">
             {/* 메뉴 카드 1장 */}
-            {filtered.map((menu) => (
-              <MenuCard key={menu.id} menu={menu} onAdd={addMenu} />
+            {filtered.map((menu, i) => (
+              <MenuCard key={i} menu={menu} onAdd={addMenu} />
             ))}
-            {/*
-              <MenuCard key=1 menu=menu1 />
-              <MenuCard key=2 menu=menu2 />
-              <MenuCard key=3 menu=menu3 />
-            */}
           </section>
         </div>
 
@@ -279,6 +128,14 @@ function App() {
           <p className="mt-2 font-bold pt-4 border-t">
             합계: {total.toLocaleString()}원
           </p>
+          {/* 장바구니 비우기 */}
+          <button
+            onClick={clearCart}
+            disabled={cart.length === 0}
+            className="cursor-pointer mt-3 text-stone-500 underline disabled:opacity-40"
+          >
+            장바구니 비우기
+          </button>
 
           <form onSubmit={submitOrder}>
             <input
@@ -302,3 +159,9 @@ function App() {
 }
 
 export default App;
+
+/**
+ * 1. 이름, 주문하기 버튼 CSS 적용
+ * 2. 장바구니 비어있는 경우 메시지 출력 (팝업)
+ * 3. 주문완료 후 장바구니 비우기
+ */
